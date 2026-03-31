@@ -15,6 +15,10 @@ public class CustomerService {
 
     private final CustomerRepository repository;
 
+    public Flux<Customer> findAll() {
+        return repository.findAll();
+    }
+
     public Flux<Customer> findAllActive() {
         return repository.findByStatus(true);
     }
@@ -27,26 +31,31 @@ public class CustomerService {
         return repository.findById(id);
     }
 
+    // ✨ CORREGIDO: Al crear, updatedAt queda en null (o no se setea)
     public Mono<Customer> create(Customer customer) {
         customer.setStatus(true);
-        // Al crear, inicializamos updatedAt igual que la creación
-        customer.setUpdatedAt(LocalDateTime.now()); 
+        customer.setCreatedAt(LocalDateTime.now());
+        customer.setUpdatedAt(null); // O simplemente no llamarlo si por defecto es null
+        customer.setDeletedAt(null);
+        customer.setRestoredAt(null);
         return repository.save(customer);
     }
 
+    // 📝 Único lugar donde se genera la fecha de actualización
     public Mono<Customer> update(String id, Customer customer) {
         return repository.findById(id)
                 .flatMap(existing -> {
                     customer.setId(id);
-                    customer.setCreatedAt(existing.getCreatedAt()); // Mantener fecha original
-                    
-                    // 🔹 ÚNICO LUGAR DONDE SE ACTUALIZA EL UPDATE
-                    customer.setUpdatedAt(LocalDateTime.now()); 
-                    
-                    // Mantener fechas de borrado si existían
+                    customer.setCreatedAt(existing.getCreatedAt());
                     customer.setDeletedAt(existing.getDeletedAt());
                     customer.setRestoredAt(existing.getRestoredAt());
                     
+                    // Solo aquí marcamos que los datos fueron editados
+                    customer.setUpdatedAt(LocalDateTime.now());
+
+                    if (customer.getStatus() == null) {
+                        customer.setStatus(existing.getStatus());
+                    }
                     return repository.save(customer);
                 });
     }
@@ -56,8 +65,7 @@ public class CustomerService {
                 .flatMap(customer -> {
                     customer.setStatus(false);
                     customer.setDeletedAt(LocalDateTime.now());
-                    customer.setRestoredAt(null);
-                    // 🚫 No tocamos updatedAt aquí
+                    // No tocamos updatedAt
                     return repository.save(customer);
                 });
     }
@@ -67,8 +75,7 @@ public class CustomerService {
                 .flatMap(customer -> {
                     customer.setStatus(true);
                     customer.setRestoredAt(LocalDateTime.now());
-                    customer.setDeletedAt(null);
-                    // 🚫 No tocamos updatedAt aquí
+                    // No tocamos updatedAt
                     return repository.save(customer);
                 });
     }

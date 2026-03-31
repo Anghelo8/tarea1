@@ -16,16 +16,23 @@ import reactor.core.publisher.Mono;
 @RestController
 @RequestMapping("/api/customers")
 @RequiredArgsConstructor
-@Tag(name = "Gestión de Clientes", description = "Endpoints para el mantenimiento de clientes en la base de datos NoSQL (MongoDB)")
+@Tag(name = "Gestión de Clientes", description = "Endpoints para clientes en MongoDB")
 public class CustomerRest {
 
     private final CustomerService customerService;
 
-    @Operation(summary = "Listar todos los clientes activos", description = "Retorna los clientes que tienen status true.")
+    // 🔹 SOLO ACTIVOS
+    @Operation(summary = "Listar clientes activos")
     @GetMapping
     public Flux<Customer> getAll() {
-        // Corregido: antes decía findAll()
         return customerService.findAllActive();
+    }
+
+    // 🔹 NUEVO: TODOS (activos + inactivos)
+    @Operation(summary = "Listar todos los clientes")
+    @GetMapping("/all")
+    public Flux<Customer> getAllCustomers() {
+        return customerService.findAll();
     }
 
     @Operation(summary = "Buscar cliente por ID")
@@ -40,28 +47,26 @@ public class CustomerRest {
                 .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 
-    @Operation(summary = "Filtrar por estado", description = "Usa 'ACTIVE' o 'INACTIVE'")
+    @Operation(summary = "Filtrar por estado")
     @GetMapping("/status/{status}")
     public Flux<Customer> getByStatus(@PathVariable String status) {
-        // Corregido: antes decía findByStatus()
         if ("INACTIVE".equalsIgnoreCase(status)) {
             return customerService.findAllInactive();
         }
         return customerService.findAllActive();
     }
 
-    @Operation(summary = "Registrar nuevo cliente")
+    @Operation(summary = "Registrar cliente")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Mono<Customer> create(@RequestBody Customer customer) {
-        // Corregido: antes decía save()
         return customerService.create(customer);
     }
 
-    @Operation(summary = "Actualizar datos del cliente")
+    @Operation(summary = "Actualizar cliente")
     @PutMapping("/{id}")
     public Mono<ResponseEntity<Customer>> update(
-            @PathVariable String id, 
+            @PathVariable String id,
             @RequestBody Customer customer) {
         return customerService.update(id, customer)
                 .map(ResponseEntity::ok)
