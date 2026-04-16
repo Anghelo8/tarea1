@@ -1,54 +1,110 @@
 package pe.edu.vallegrande.losreyes.model;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 @Document(collection = "customers")
 public class Customer {
 
     @Id
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private String id;
 
-    private String firstName;
-    private String lastName;
+    @Field("customer_id")
+    private int customerId;
+
+    @Field("name")
+    private String name;
+
+    @Field("document_type")
     private String documentType;
+
+    @Field("document_number")
     private String documentNumber;
+
+    @Field("email")
     private String email;
-    private String phoneNumber;
-    private LocalDate dateOfBirth;
-    private String ubigeoCode;
-    private Byte customerTypeId;
-    private Boolean status = true;
-    private LocalDate registrationDate;
-    private LocalDate lastPurchaseDate;
-    private BigDecimal lifetimeValue;
-    private String customerPreferences;
-    private String location;
 
-    // AUDITORÍA
-    @CreatedDate
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime createdAt;
+    @Field("phone")
+    private String phone;
 
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime updatedAt; // Sin anotación automática
+    @Field("status")
+    private boolean status; // 🔥 activo / eliminado lógico
 
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime deletedAt;
+    @Field("created_at")
+    private String createdAt;
 
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDateTime restoredAt;
+    // ================= GETTERS & SETTERS =================
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public int getCustomerId() {
+        return customerId;
+    }
+
+    public void setCustomerId(int customerId) {
+        this.customerId = customerId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDocumentType() {
+        return documentType;
+    }
+
+    public void setDocumentType(String documentType) {
+        this.documentType = documentType;
+    }
+
+    public String getDocumentNumber() {
+        return documentNumber;
+    }
+
+    public void setDocumentNumber(String documentNumber) {
+        this.documentNumber = documentNumber;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public boolean isStatus() {
+        return status;
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+    }
 }
